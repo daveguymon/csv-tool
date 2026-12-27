@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -9,7 +10,9 @@ from pathlib import Path
 def main() -> int:
     parser = argparse.ArgumentParser(description="Display a CSV file summary.")
     parser.add_argument("file", type=Path, help="Path to a CSV file")
-    path = parser.parse_args().file
+    parser.add_argument("--json", action="store_true", help="Print the summary as JSON")
+    args = parser.parse_args()
+    path = args.file
 
     try:
         with path.open(encoding="utf-8-sig", newline="") as source:
@@ -25,6 +28,16 @@ def main() -> int:
     except (OSError, UnicodeError, csv.Error) as error:
         print(f"Error: Cannot read {path}: {error}", file=sys.stderr)
         return 1
+
+    if args.json:
+        summary = {
+            "file": path.name,
+            "rows": row_count,
+            "columns": len(header),
+            "column_names": header,
+        }
+        print(json.dumps(summary))
+        return 0
 
     print(f"File: {path.name}")
     print(f"Rows: {row_count}")
