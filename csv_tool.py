@@ -11,12 +11,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Display a CSV file summary.")
     parser.add_argument("file", type=Path, help="Path to a CSV file")
     parser.add_argument("--json", action="store_true", help="Print the summary as JSON")
+    parser.add_argument(
+        "--delimiter",
+        default=",",
+        help="Single character that separates values (default: comma)",
+    )
     args = parser.parse_args()
     path = args.file
 
+    if len(args.delimiter) != 1 or args.delimiter in '"\r\n':
+        parser.error(
+            "argument --delimiter: must be exactly one character, "
+            "and not a double quote or line break"
+        )
+
     try:
         with path.open(encoding="utf-8-sig", newline="") as source:
-            reader = csv.reader(source)
+            reader = csv.reader(source, delimiter=args.delimiter)
             header = next(reader, None)
             if header is None:
                 print(f"Error: {path} is empty.", file=sys.stderr)
